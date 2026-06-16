@@ -7,7 +7,7 @@
   <meta name="description" content="Peak + Flow Studio offers boutique fitness and wellness sessions in Zürich: running analysis, meditation, vagal toning, and more. 45 min · 175 CHF.">
   <!-- ─── SEO ─── -->
   <meta name="theme-color" content="#0D0C0B">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js');document.documentElement.style.setProperty('--vh',(window.innerHeight*0.01)+'px');</script>
   <link rel="preload" href="images/mountain-1920.webp" as="image" type="image/webp" media="(min-width: 801px)" fetchpriority="high">
   <link rel="preload" href="images/mountain-1280.webp" as="image" type="image/webp" media="(max-width: 800px)" fetchpriority="high">
   <link rel="preload" href="fonts/playfair-display-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -246,6 +246,7 @@
       position: relative;
       height: 100vh;
       height: 100svh;
+      height: calc(var(--vh, 1svh) * 100);
       min-height: 680px;
       display: flex;
       flex-direction: column;
@@ -503,6 +504,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       height: 85vh;
+      height: calc(var(--vh, 1vh) * 85);
       min-height: 520px;
     }
 
@@ -1162,7 +1164,7 @@
       .nav-hamburger { display: flex; }
       .mobile-menu { display: flex; }
       .split { grid-template-columns: 1fr; height: auto; }
-      .split-panel { min-height: 55vmax; }
+      .split-panel { min-height: 55vmax; min-height: calc(var(--vh, 1vh) * 55); }
       .goals-grid { grid-template-columns: 1fr; }
       .goals-head { flex-direction: column; gap: 1.5rem; margin-bottom: 3rem; }
       .gallery-mosaic { grid-template-columns: 1fr; }
@@ -1633,13 +1635,34 @@
   mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
 
-  /* ── Nav scroll state ── */
+  /* ── Nav scroll state + split parallax (single rAF-throttled listener) ── */
   const nav = document.getElementById('nav');
-  const onScroll = () => {
+  const splitBgs = document.querySelectorAll('.split-bg');
+  let scrollTicking = false;
+  const onScrollFrame = () => {
     nav.classList.toggle('scrolled', window.scrollY > 72);
+    const vh = window.innerHeight;
+    splitBgs.forEach(bg => {
+      const rect = bg.parentElement.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > vh) return;
+      bg.style.setProperty('--py', `${(rect.top / vh) * 14}px`);
+    });
+    scrollTicking = false;
+  };
+  const onScroll = () => {
+    if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(onScrollFrame); }
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  onScrollFrame();
+
+  /* ── Stable viewport height: pin --vh, update on width change only ── */
+  let vhWidth = window.innerWidth;
+  const setVH = () =>
+    document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
+  setVH();
+  window.addEventListener('resize', () => {
+    if (window.innerWidth !== vhWidth) { vhWidth = window.innerWidth; setVH(); }
+  });
 
   /* ── Intersection-based scroll reveal ── */
   const io = new IntersectionObserver((entries) => {
@@ -1694,19 +1717,6 @@
   marquee.addEventListener('mouseleave', () => {
     marquee.style.animationPlayState = 'running';
   });
-
-  /* ── Subtle parallax on split panels ── */
-  const splitBgs = document.querySelectorAll('.split-bg');
-  const onScrollParallax = () => {
-    splitBgs.forEach(bg => {
-      const rect = bg.parentElement.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-      const pct = (rect.top / window.innerHeight);
-      bg.style.setProperty('--py', `${pct * 14}px`);
-    });
-  };
-  window.addEventListener('scroll', onScrollParallax, { passive: true });
-  onScrollParallax();
 </script>
 
 </body>
