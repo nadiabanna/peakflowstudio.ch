@@ -474,12 +474,17 @@
       align-items: center;
       gap: 3rem;
       white-space: nowrap;
+      /* Shrink-wrap the track, otherwise the -50% below resolves
+         against the visible strip width instead of the content. */
+      width: max-content;
       animation: marquee 28s linear infinite;
     }
 
+    /* The track holds the three phrases twice, so one cycle is half of
+       it plus the gap that is missing after the last item. */
     @keyframes marquee {
       from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
+      to   { transform: translateX(calc(-50% - 1.5rem)); }
     }
 
     .philosophy-text {
@@ -498,6 +503,13 @@
       border-radius: 50%;
       flex-shrink: 0;
       opacity: 0.35;
+    }
+
+    /* Below 800px the font clamp bottoms out, so the track stops
+       shrinking: shorten the cycle and widen the visible strip. */
+    @media (max-width: 800px) {
+      .philosophy { padding: 3.5rem 1.5rem; }
+      .philosophy-inner { animation-duration: 24s; }
     }
 
     /* ─── DUAL SPLIT ─────────────────────────────────── */
@@ -1732,14 +1744,17 @@
     }
   });
 
-  /* ── Pause marquee on hover ── */
+  /* ── Pause marquee on hover (skip touch: a tap fires mouseenter
+        and would leave the strip stuck until you tap elsewhere) ── */
   const marquee = document.querySelector('.philosophy-inner');
-  marquee.addEventListener('mouseenter', () => {
-    marquee.style.animationPlayState = 'paused';
-  });
-  marquee.addEventListener('mouseleave', () => {
-    marquee.style.animationPlayState = 'running';
-  });
+  if (window.matchMedia('(hover: hover)').matches) {
+    marquee.addEventListener('mouseenter', () => {
+      marquee.style.animationPlayState = 'paused';
+    });
+    marquee.addEventListener('mouseleave', () => {
+      marquee.style.animationPlayState = 'running';
+    });
+  }
 </script>
 
 </body>
