@@ -1013,6 +1013,8 @@
 
     .form { display: flex; flex-direction: column; gap: 2rem; }
 
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
     .field { display: flex; flex-direction: column; gap: 0.5rem; }
 
     .field label {
@@ -1588,6 +1590,8 @@
       <div class="contact-form-wrap r r-d2">
         <h3 class="form-top-label">Book a Session</h3>
         <form class="form" id="contact-form" action="https://formspree.io/f/mgopanob" method="POST">
+          <input type="hidden" name="_subject" value="New enquiry via peakflowstudio.ch">
+          <p class="hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
           <div id="form-success" role="status" style="display:none">
             <p>Thank you, we’ll be in touch soon.</p>
           </div>
